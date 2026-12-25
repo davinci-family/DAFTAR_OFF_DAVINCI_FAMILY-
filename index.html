@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>DAFTAR HARI OFF DAVINCI FAMILY REFLEXOLOGY</title>
     <style>
         * {
@@ -30,7 +30,7 @@
             padding: 12px 10px 10px 10px;
             flex-shrink: 0;
             box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-            z-index: 10;
+            z-index: 20;
         }
         .header-title {
             font-size: 14px;
@@ -69,14 +69,16 @@
             flex: 1;
             overflow: hidden;
             background-color: #ffffff;
+            touch-action: none;
         }
         .scale-box {
             position: absolute;
             top: 0;
             left: 0;
             width: 555px;
-            height: 900px;
-            transform-origin: top left;
+            height: 620px;
+            transform-origin: 0 0;
+            will-change: transform;
         }
         iframe {
             width: 100%;
@@ -84,12 +86,6 @@
             border: none;
             display: block;
             pointer-events: none;
-        }
-        .touch-shield {
-            position: absolute;
-            inset: 0;
-            z-index: 5;
-            background: transparent;
         }
     </style>
 </head>
@@ -105,9 +101,8 @@
 
     <div class="table-wrapper" id="wrapper">
         <div class="scale-box" id="scaleBox">
-            <iframe id="jadwalFrame" title="DAFTAR HARI OFF DAVINCI FAMILY REFLEXOLOGY"></iframe>
+            <iframe id="jadwalFrame" scrolling="no" title="DAFTAR HARI OFF DAVINCI FAMILY REFLEXOLOGY"></iframe>
         </div>
-        <div class="touch-shield"></div>
     </div>
 
     <script>
@@ -120,23 +115,110 @@
             2: "918237286"
         };
 
+        var lebarAsliTabel = 555;
+        var tinggiAsliTabel = 520;
+        var skalaDasar = 1;
+        var zoomSaatIni = 1;
+        var posX = 0;
+        var posY = 0;
+
+        var wrapper = document.getElementById("wrapper");
+        var box = document.getElementById("scaleBox");
+
         function buatUrl(gid) {
             return "https://" + host + path + idSheet + "/pubhtml?gid=" + gid + "&single=true&widget=false&headers=false&chrome=false";
+        }
+
+        function batasiPosisi() {
+            var lebarLayar = wrapper.clientWidth;
+            var tinggiLayar = wrapper.clientHeight;
+            var skalaTotal = skalaDasar * zoomSaatIni;
+            var lebarKonten = lebarAsliTabel * skalaTotal;
+            var tinggiKonten = tinggiAsliTabel * skalaTotal;
+
+            var minX = Math.min(0, lebarLayar - lebarKonten);
+            var minY = Math.min(0, tinggiLayar - tinggiKonten);
+
+            if (posX > 0) posX = 0;
+            if (posX < minX) posX = minX;
+            if (posY > 0) posY = 0;
+            if (posY < minY) posY = minY;
+        }
+
+        function perbaruiTampilan() {
+            batasiPosisi();
+            var skalaTotal = skalaDasar * zoomSaatIni;
+            box.style.transform = "translate(" + posX + "px, " + posY + "px) scale(" + skalaTotal + ")";
+        }
+
+        function resetZoom() {
+            zoomSaatIni = 1;
+            posX = 0;
+            posY = 0;
+            perbaruiTampilan();
         }
 
         function pilihCabang(nomor) {
             document.getElementById("jadwalFrame").src = buatUrl(gidList[nomor]);
             document.getElementById("btn1").classList.toggle("active", nomor === 1);
             document.getElementById("btn2").classList.toggle("active", nomor === 2);
+            resetZoom();
         }
 
         function sesuaikanLayar() {
-            var lebarAsliTabel = 555;
-            var lebarLayarHP = document.getElementById("wrapper").clientWidth;
-            var skala = lebarLayarHP / lebarAsliTabel;
-            var box = document.getElementById("scaleBox");
-            box.style.transform = "scale(" + skala + ")";
+            skalaDasar = wrapper.clientWidth / lebarAsliTabel;
+            perbaruiTampilan();
         }
+
+        var jarakAwal = 0;
+        var zoomAwal = 1;
+        var sentuhAwalX = 0;
+        var sentuhAwalY = 0;
+        var posAwalX = 0;
+        var posAwalY = 0;
+        var sedangGeser = false;
+
+        function hitungJarak(t1, t2) {
+            var dx = t1.clientX - t2.clientX;
+            var dy = t1.clientY - t2.clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        wrapper.addEventListener("touchstart", function(e) {
+            if (e.touches.length === 2) {
+                sedangGeser = false;
+                jarakAwal = hitungJarak(e.touches[0], e.touches[1]);
+                zoomAwal = zoomSaatIni;
+            } else if (e.touches.length === 1 && zoomSaatIni > 1) {
+                sedangGeser = true;
+                sentuhAwalX = e.touches[0].clientX;
+                sentuhAwalY = e.touches[0].clientY;
+                posAwalX = posX;
+                posAwalY = posY;
+            }
+        }, { passive: false });
+
+        wrapper.addEventListener("touchmove", function(e) {
+            e.preventDefault();
+            if (e.touches.length === 2) {
+                var jarakBaru = hitungJarak(e.touches[0], e.touches[1]);
+                var skalaBaru = zoomAwal * (jarakBaru / jarakAwal);
+                zoomSaatIni = Math.min(Math.max(1, skalaBaru), 3.5);
+                perbaruiTampilan();
+            } else if (e.touches.length === 1 && sedangGeser && zoomSaatIni > 1) {
+                var geserX = e.touches[0].clientX - sentuhAwalX;
+                var geserY = e.touches[0].clientY - sentuhAwalY;
+                posX = posAwalX + geserX;
+                posY = posAwalY + geserY;
+                perbaruiTampilan();
+            }
+        }, { passive: false });
+
+        wrapper.addEventListener("touchend", function(e) {
+            if (e.touches.length < 2) {
+                sedangGeser = false;
+            }
+        });
 
         window.addEventListener("load", function() {
             pilihCabang(1);
