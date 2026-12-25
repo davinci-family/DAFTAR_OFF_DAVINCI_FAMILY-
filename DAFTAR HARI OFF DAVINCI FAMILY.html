@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+    <title>DAFTAR HARI OFF DAVINCI FAMILY REFLEXOLOGY</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            overscroll-behavior: none;
+        }
+        .header-bar {
+            width: 100%;
+            background-color: #1a237e;
+            color: #ffffff;
+            text-align: center;
+            padding: 12px 10px 10px 10px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+        .header-title {
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .tab-group {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+        .tab-btn {
+            flex: 1;
+            max-width: 170px;
+            padding: 8px 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #e8eaf6;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tab-btn.active {
+            background-color: #ffffff;
+            color: #1a237e;
+            border-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .table-wrapper {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+        .scale-box {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 555px;
+            height: 900px;
+            transform-origin: top left;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            pointer-events: none;
+        }
+        .touch-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-bar">
+        <div class="header-title">DAFTAR HARI OFF DAVINCI FAMILY REFLEXOLOGY</div>
+        <div class="tab-group">
+            <button class="tab-btn active" id="btn1" onclick="pilihCabang(1)">DAVINCI 1</button>
+            <button class="tab-btn" id="btn2" onclick="pilihCabang(2)">DAVINCI 2</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper" id="wrapper">
+        <div class="scale-box" id="scaleBox">
+            <iframe id="jadwalFrame" title="DAFTAR HARI OFF DAVINCI FAMILY REFLEXOLOGY"></iframe>
+        </div>
+        <div class="touch-shield"></div>
+    </div>
+
+    <script>
+        var host = "docs." + "google" + ".com";
+        var path = "/spreadsheets/d/e/";
+        var idSheet = "2PACX-1vQ0cX_ZTFgHpKnwb1yk1jOZe0rwnAL7XoeUAc2pWsWCGaturpuKgKkugLLm3fjEALrq54WfIXRTERhg";
+
+        var gidList = {
+            1: "1537056736",
+            2: "918237286"
+        };
+
+        function buatUrl(gid) {
+            return "https://" + host + path + idSheet + "/pubhtml?gid=" + gid + "&single=true&widget=false&headers=false&chrome=false";
+        }
+
+        function pilihCabang(nomor) {
+            document.getElementById("jadwalFrame").src = buatUrl(gidList[nomor]);
+            document.getElementById("btn1").classList.toggle("active", nomor === 1);
+            document.getElementById("btn2").classList.toggle("active", nomor === 2);
+        }
+
+        function sesuaikanLayar() {
+            var lebarAsliTabel = 555;
+            var lebarLayarHP = document.getElementById("wrapper").clientWidth;
+            var skala = lebarLayarHP / lebarAsliTabel;
+            var box = document.getElementById("scaleBox");
+            box.style.transform = "scale(" + skala + ")";
+        }
+
+        window.addEventListener("load", function() {
+            pilihCabang(1);
+            sesuaikanLayar();
+        });
+        window.addEventListener("resize", sesuaikanLayar);
+        sesuaikanLayar();
+    </script>
+
+</body>
+</html>
